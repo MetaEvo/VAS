@@ -807,7 +807,7 @@ class VRPEnv:
                      1000: 250}
 
         problem_size = solution.shape[1]
-        capacity = capacitys[problem_size]
+        capacity = capacitys.get(problem_size, float(problem[0, 0, 3].item()) if problem.shape[-1] > 3 else capacity_)
 
         coor = problem[:, :, [0, 1]]
         demand = problem[:, :, 2]

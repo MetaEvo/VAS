@@ -3,7 +3,13 @@ import logging
 import os
 import sys
 
+ORIG_CWD = os.getcwd()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 DEFAULT_CKPT = os.path.normpath(os.path.join(BASE_DIR, "../../checkpoints/dgl/vas_dgl_tsp100.pt"))
 os.chdir(BASE_DIR)
 sys.path.insert(0, "..")
@@ -39,8 +45,8 @@ def main():
     append_information = [True, True, True, False, True, True, False, False, False, False, False]
 
     env_params = {
-        "data_path": os.path.abspath(args.data_path),
-        "baseline_path": os.path.abspath(args.baseline_path),
+        "data_path": _resolve_path(args.data_path),
+        "baseline_path": _resolve_path(args.baseline_path),
         "mode": "test",
         "append_information": append_information,
         "pomo_size": args.aug_size if args.test_mode == "pomo_test" else 1,
@@ -82,7 +88,7 @@ def main():
         "model_load": {
             "enable": True,
             "path": "",
-            "file": os.path.abspath(args.checkpoint),
+            "file": _resolve_path(args.checkpoint),
         },
     }
     logger_params = {"log_file": {"desc": args.log_desc, "filename": "log.txt"}}
@@ -91,11 +97,18 @@ def main():
     logger = logging.getLogger("root")
     logger.info("USE_CUDA: %s, CUDA_DEVICE_NUM: %s", use_cuda, args.cuda_device)
 
+    valid_params = {
+        "sgbs_beta": 10,
+        "sgbs_gamma_minus1": 9,
+        "aug_factor": args.aug_size,
+        "valid_batch_size": 4,
+    }
     tester = Tester(
         env_params=env_params,
         model_params=model_params,
         optimizer_params=optimizer_params,
         tester_params=tester_params,
+        valid_params=valid_params,
     )
     tester.run()
 

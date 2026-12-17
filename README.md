@@ -89,17 +89,17 @@ python VAS-POMO/CVRP/POMO/train_n100.py --epochs 2000 --batch_size 64 --lr 1e-4
 
 ```bash
 # TSP evaluation (Greedy or RRC)
-python VAS-LEHD/TSP/test.py --data_path /path/to/test_TSP200_n128.txt --problem_size 200 --test_episodes 128 --rrc_budget 0
-python VAS-LEHD/TSP/test.py --data_path /path/to/test_TSP200_n128.txt --problem_size 200 --test_episodes 128 --rrc_budget 1000
+python VAS-LEHD/TSP/test.py --data_path /path/to/test_TSP200_n128.txt --test_episodes 128 --test_batch_size 16 --rrc_budget 0
+python VAS-LEHD/TSP/test.py --data_path /path/to/test_TSP200_n128.txt --test_episodes 128 --test_batch_size 16 --rrc_budget 1000
 python VAS-LEHD/TSP/test_inTSPlib.py --data_path /path/to/TSPlib_70instances.txt --rrc_budget 0
 
 # CVRP evaluation (Greedy or RRC)
-python VAS-LEHD/CVRP/test.py --data_path /path/to/vrp200_test_lkh.txt --problem_size 200 --test_episodes 128 --rrc_budget 0
+python VAS-LEHD/CVRP/test.py --data_path /path/to/vrp200_test_lkh.txt --test_episodes 128 --test_batch_size 16 --rrc_budget 0
 python VAS-LEHD/CVRP/test_inCVRPlib.py --data_path /path/to/vrplib_192instances.txt --rrc_budget 0
 
 # Training (paper Table A.11 settings)
-python VAS-LEHD/TSP/train.py --data_path /path/to/train_TSP100_n100w.txt --epochs 100 --batch_size 1024 --lr 1e-4 --weight_decay 1e-6
-python VAS-LEHD/CVRP/train.py --data_path /path/to/vrp100_hgs_train_100w.txt --pretrained_checkpoint checkpoints/lehd/lehd_cvrp100_base.pt --epochs 2 --batch_size 1000 --lr 1e-6 --weight_decay 1e-6
+python VAS-LEHD/TSP/train.py --data_path /path/to/train_TSP100_n100w.txt --epochs 100 --train_batch_size 1024 --lr 1e-4 --weight_decay 1e-6
+python VAS-LEHD/CVRP/train.py --data_path /path/to/vrp100_hgs_train_100w.txt --init_checkpoint checkpoints/lehd/lehd_cvrp100_base.pt --epochs 2 --train_batch_size 1000 --lr 1e-6 --weight_decay 1e-6
 ```
 
 ### 3. VAS-DGL

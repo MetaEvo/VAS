@@ -3,14 +3,21 @@ import logging
 import os
 import sys
 
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+ORIG_CWD = os.getcwd()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 sys.path.insert(0, "..")
 
 from utils.utils import create_logger
 from TSPTester_inTSPlib import TSPTester as Tester
 
 
-DEFAULT_CHECKPOINT = os.path.join("..", "checkpoints", "tsp", "vas_lehd_tsp100.pt")
+DEFAULT_CHECKPOINT = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "checkpoints", "lehd", "vas_lehd_tsp100.pt"))
 
 
 def parse_args():
@@ -59,7 +66,7 @@ def main():
         "test_episodes": args.test_episodes,
         "test_batch_size": 1,
         "model_load": {
-            "checkpoint_path": args.checkpoint,
+            "checkpoint_path": _resolve_path(args.checkpoint),
         },
     }
     logger_params = {

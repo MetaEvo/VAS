@@ -3,7 +3,14 @@ import logging
 import os
 import sys
 
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+ORIG_CWD = os.getcwd()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 sys.path.insert(0, "..")
 
 from utils.utils import create_logger
@@ -13,7 +20,7 @@ from Tester_inCVRPlib import VRPTester as Tester
 def parse_args():
     parser = argparse.ArgumentParser(description="Evaluate VAS-LEHD on CVRPLIB Set-X instances.")
     parser.add_argument("--vrplib_path", type=str, required=True, help="Path to formatted CVRPLIB file.")
-    parser.add_argument("--checkpoint", type=str, required=True, help="Path to trained VAS-LEHD CVRP checkpoint.")
+    parser.add_argument("--checkpoint", type=str, default=os.path.normpath(os.path.join(BASE_DIR, "../../checkpoints/lehd/vas_lehd_cvrp100.pt")), help="Path to trained VAS-LEHD CVRP checkpoint.")
     parser.add_argument("--test_episodes", type=int, default=100, help="Number of CVRPLIB instances to evaluate.")
     parser.add_argument("--rrc_budget", type=int, default=0, help="RRC iterations (0 = Greedy).")
     parser.add_argument("--rrc_range", type=int, default=200, help="Maximum sub-tour length for RRC.")
@@ -57,7 +64,7 @@ def main():
         "test_episodes": args.test_episodes,
         "test_batch_size": 1,
         "model_load": {
-            "checkpoint_path": args.checkpoint,
+            "checkpoint_path": _resolve_path(args.checkpoint),
         },
     }
     logger_params = {

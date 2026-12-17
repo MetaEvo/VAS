@@ -3,7 +3,13 @@ import logging
 import os
 import sys
 
+ORIG_CWD = os.getcwd()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 os.chdir(BASE_DIR)
 sys.path.insert(0, "..")
 sys.path.insert(0, "../..")
@@ -90,7 +96,7 @@ def main():
         },
         "model_load": {
             "enable": args.checkpoint is not None,
-            "file": os.path.abspath(args.checkpoint) if args.checkpoint else None,
+            "file": _resolve_path(args.checkpoint) if args.checkpoint else None,
         },
     }
     logger_params = {"log_file": {"desc": args.log_desc, "filename": "log.txt"}}

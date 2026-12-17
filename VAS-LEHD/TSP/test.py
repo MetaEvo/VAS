@@ -3,14 +3,21 @@ import logging
 import os
 import sys
 
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+ORIG_CWD = os.getcwd()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 sys.path.insert(0, "..")
 
 from utils.utils import create_logger
 from TSPTester import TSPTester as Tester
 
 
-DEFAULT_CHECKPOINT = os.path.join("..", "checkpoints", "tsp", "vas_lehd_tsp100.pt")
+DEFAULT_CHECKPOINT = os.path.normpath(os.path.join(BASE_DIR, "..", "..", "checkpoints", "lehd", "vas_lehd_tsp100.pt"))
 
 
 def parse_args():
@@ -37,7 +44,7 @@ def main():
 
     env_params = {
         "mode": "test",
-        "data_path": args.data_path,
+        "data_path": _resolve_path(args.data_path),
         "sub_path": False,
         "RRC_budget": args.rrc_budget,
         "RRC_range": args.rrc_range,
@@ -59,7 +66,7 @@ def main():
         "test_episodes": args.test_episodes,
         "test_batch_size": args.test_batch_size,
         "model_load": {
-            "checkpoint_path": args.checkpoint,
+            "checkpoint_path": _resolve_path(args.checkpoint),
         },
     }
     logger_params = {
@@ -71,7 +78,7 @@ def main():
 
     create_logger(**logger_params)
     logger = logging.getLogger("root")
-    logger.info("Evaluating checkpoint: %s on %s (RRC_budget=%d)", args.checkpoint, args.data_path, args.rrc_budget)
+    logger.info("Evaluating checkpoint: %s on %s (RRC_budget=%d)", _resolve_path(args.checkpoint), _resolve_path(args.data_path), args.rrc_budget)
 
     tester = Tester(env_params=env_params, model_params=model_params, tester_params=tester_params)
     score_optimal, score_student, gap = tester.run()

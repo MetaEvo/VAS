@@ -3,7 +3,14 @@ import logging
 import os
 import sys
 
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+ORIG_CWD = os.getcwd()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(BASE_DIR)
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 sys.path.insert(0, "..")
 
 from utils.utils import create_logger, copy_all_src
@@ -40,7 +47,7 @@ def main():
 
     env_params = {
         "mode": "train",
-        "data_path": args.data_path,
+        "data_path": _resolve_path(args.data_path),
         "sub_path": True,
     }
     model_params = {
@@ -79,8 +86,8 @@ def main():
             "log_image_params_2": {"json_foldername": "log_image_style", "filename": "style_loss_1.json"},
         },
         "model_load": {
-            "enable": args.init_checkpoint is not None,
-            "checkpoint_path": args.init_checkpoint,
+            "enable": _resolve_path(args.init_checkpoint) is not None,
+            "checkpoint_path": _resolve_path(args.init_checkpoint),
             "resume_optimizer": args.resume_optimizer,
         },
     }

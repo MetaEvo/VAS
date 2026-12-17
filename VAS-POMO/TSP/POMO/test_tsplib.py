@@ -3,7 +3,13 @@ import logging
 import os
 import sys
 
+ORIG_CWD = os.getcwd()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+def _resolve_path(p):
+    if p is None:
+        return None
+    return p if os.path.isabs(p) else os.path.normpath(os.path.join(ORIG_CWD, p))
 DEFAULT_CKPT = os.path.normpath(os.path.join(BASE_DIR, "../../../checkpoints/pomo/vas_pomo_tsp100.pt"))
 os.chdir(BASE_DIR)
 sys.path.insert(0, "..")
@@ -34,7 +40,7 @@ def main():
     env_params = {
         "problem_size": 100,
         "pomo_size": 100,
-        "data_path": os.path.abspath(args.data_path),
+        "data_path": _resolve_path(args.data_path),
         "is_tsplib": True,
     }
     model_params = {
@@ -50,7 +56,7 @@ def main():
     tester_params = {
         "use_cuda": use_cuda,
         "cuda_device_num": args.cuda_device,
-        "model_load": {"file": os.path.abspath(args.checkpoint)},
+        "model_load": {"file": _resolve_path(args.checkpoint)},
         "test_episodes": args.test_episodes,
         "begin_index": args.begin_index,
         "test_batch_size": 1,
