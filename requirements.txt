@@ -1,0 +1,6 @@
+torch>=2.0.0
+transformers>=4.30.0
+numpy>=1.23.0
+matplotlib>=3.5.0
+pytz>=2022.1
+tqdm>=4.64.0
