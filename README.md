@@ -51,7 +51,7 @@ This repository provides clean, paper-aligned implementations and lightweight pr
     └── utils/
 ```
 
-All bundled checkpoints store **trainable model weights only** (optimizer/scheduler states and frozen Swin-Tiny backbone weights are stripped). The frozen `microsoft/swin-tiny-patch4-window7-224` backbone is loaded automatically from Hugging Face `transformers` at runtime.
+The frozen `microsoft/swin-tiny-patch4-window7-224` backbone is loaded automatically from Hugging Face `transformers` at runtime.
 
 ---
 
