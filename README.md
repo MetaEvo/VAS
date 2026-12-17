@@ -15,10 +15,10 @@ This repository provides clean, paper-aligned implementations and lightweight pr
 ## Method Overview
 
 1. **Field-Based Plotting**: Converts a routing instance (node coordinates and, for CVRP, customer demands) into a $224 \times 224 \times 3$ spatial field image. During training, local scaling augmentation ($N' = \max(N, M^\rho)$, $M = 10{,}000$) enables zero-shot generalization to larger problem scales.
-2. **Frozen Vision Backbone**: Each field image is min-max rescaled per channel to $[0, 1]$ and encoded by a frozen, eval-mode ImageNet-pretrained Swin-Tiny backbone (`microsoft/swin-tiny-patch4-window7-224`), then projected to the routing embedding space ($768 \rightarrow 128$).
-3. **Cross-Modal Attention (VUA & VIA)**:
+2. **Cross-Modal Attention (VUA & VIA)**:
    - **Visual Update Attention (VUA)** updates the global visual token by attending over itself and the graph node embeddings.
    - **Visual Injection Attention (VIA)** injects the updated global visual token into the node representations as an additional key/value token.
+3. **Empirical Effectiveness**: Extensive experiments on TSP and CVRP—spanning large-scale synthetic benchmarks (up to 10,000 nodes), out-of-distribution instances, and real-world TSPLIB/CVRPLIB datasets—demonstrate that VAS consistently improves solution quality and cross-scale generalization across all three neural routing backbones (POMO, LEHD, and DGL).
 
 ---
 
